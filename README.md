@@ -1,8 +1,8 @@
 # AI Trajectory Index
 
-**Live:** [ai-trajectory-index.vercel.app](https://ai-trajectory-index.vercel.app)
+**Live:** [ankitmishra01.github.io/ai-trajectory-index](https://ankitmishra01.github.io/ai-trajectory-index/)
 
-An interactive index scoring **186 economies** on current AI readiness and 3–5 year trajectory, built for investors, policymakers, and researchers comparing national capacity to build and adopt AI.
+An open-source, interactive index scoring **186 economies** on AI readiness today and their likely trajectory to 2028, built for investors, policymakers, and researchers comparing national capacity to build and adopt AI. Each economy is scored on **five pillars** (Infrastructure, Talent, Governance, Investment, Economic Readiness), each worth 20 points with published thresholds, for a 0–100 total plus a separate trajectory score and a projected 2028 score. Inputs come from **17 World Bank indicators**, the **Worldwide Governance Indicators**, **IMF** and **OECD** figures, and the **OECD.AI** policy database, refreshed every 24 hours by a nightly snapshot. The site includes a world map, country comparison, a what-if simulator, and AI-drafted five-section country briefs. Built with Next.js and TypeScript; MIT licensed.
 
 ---
 
@@ -114,7 +114,16 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Deployment
 
-One-click Vercel deployment:
+**GitHub Pages (current public copy).** The live site at [ankitmishra01.github.io/ai-trajectory-index](https://ankitmishra01.github.io/ai-trajectory-index/) is a static export:
+
+```bash
+scripts/build-pages.sh    # static build into ./out (basePath /ai-trajectory-index)
+scripts/deploy-pages.sh   # force-pushes ./out to the gh-pages branch
+```
+
+`.github/workflows/pages.yml` runs the same two steps after every nightly scores snapshot. The read-only API responses (`/api/scores`, `/api/movers`, `/api/history/[iso3]`, `/api/narrative/[country]`, `/api/methodology.csv`) are written as static files at build time. The static copy has no server, so these features are only in the Vercel deployment: map and country AI chat, live news feeds and AI news signal, AI-drafted briefs (the static copy serves the deterministic template brief), methodology dictionary search, and arbitrary `/compare/a/b` routes (pairs not linked from the site open through `?a=&b=` on a pre-rendered compare page).
+
+**Vercel (full app, server routes).** One-click deployment:
 
 1. Fork this repo
 2. Import to [Vercel](https://vercel.com)
@@ -130,7 +139,7 @@ The index has two separate lenses:
 1. **Readiness** measures an economy's capacity to build, govern, finance, and deploy AI. It is the primary 0–100 index.
 2. **Adoption** measures observed AI use across government, business, consumers, labour demand, and the research pipeline. It is not included in the Readiness total.
 
-The deployed methodology is version 3. The implementation is in [`lib/scoring.ts`](lib/scoring.ts), the source clients are in [`lib/worldbank.ts`](lib/worldbank.ts), [`lib/imf.ts`](lib/imf.ts), [`lib/oecd.ts`](lib/oecd.ts), and [`lib/anthropic-index.ts`](lib/anthropic-index.ts), and the public explanation is available on the [Methodology page](https://ai-trajectory-index.vercel.app/methodology).
+The deployed methodology is version 3. The implementation is in [`lib/scoring.ts`](lib/scoring.ts), the source clients are in [`lib/worldbank.ts`](lib/worldbank.ts), [`lib/imf.ts`](lib/imf.ts), [`lib/oecd.ts`](lib/oecd.ts), and [`lib/anthropic-index.ts`](lib/anthropic-index.ts), and the public explanation is available on the [Methodology page](https://ankitmishra01.github.io/ai-trajectory-index/methodology).
 
 ### Readiness score
 
@@ -216,7 +225,7 @@ Coverage is not statistical confidence and does not measure a country's performa
 | **Medium** | At least 50% of expected inputs are live or enriched, and fallback allocation is at most 55% |
 | **Limited** | All other source-availability profiles |
 
-The descriptive source registry lives in [`lib/methodology.ts`](lib/methodology.ts). The scorer remains the formula authority and records provenance at the same branches where it awards points. The Methodology page and the downloadable [`/api/methodology.csv`](https://ai-trajectory-index.vercel.app/api/methodology.csv) both use the shared registry, so component labels, official URLs, point budgets, and source roles stay aligned.
+The descriptive source registry lives in [`lib/methodology.ts`](lib/methodology.ts). The scorer remains the formula authority and records provenance at the same branches where it awards points. The Methodology page and the downloadable [`/api/methodology.csv`](https://ankitmishra01.github.io/ai-trajectory-index/api/methodology.csv) both use the shared registry, so component labels, official URLs, point budgets, and source roles stay aligned.
 
 The homepage renders all 186 static baseline rankings immediately. It then refreshes from `/api/scores` in the background without clearing filters, comparison state, watchlists, or the current view. If the refresh fails, the baseline ranking remains fully usable and exposes a retry control.
 
@@ -445,7 +454,7 @@ Areas where contributions are especially welcome:
 
 If you reference this tool in research or journalism:
 
-> Mishra, A. (2026). *AI Trajectory Index: Scoring 186 Economies on AI Readiness and 3–5 Year Trajectory*. Retrieved from https://ai-trajectory-index.vercel.app
+> Mishra, A. (2026). *AI Trajectory Index: Scoring 186 Economies on AI Readiness and 3–5 Year Trajectory*. Retrieved from https://ankitmishra01.github.io/ai-trajectory-index/
 
 ---
 

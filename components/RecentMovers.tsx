@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withBase } from "@/lib/site";
 import Link from "next/link";
 import type { MoversResult } from "@/lib/history";
 
@@ -15,7 +16,7 @@ function fmtDate(d: string) {
 export default function RecentMovers({ countries }: { countries: Named[] }) {
   const [data, setData] = useState<MoversResult | null>(null);
   useEffect(() => {
-    fetch("/api/movers?days=30").then((r) => r.json()).then(setData).catch(() => setData(null));
+    fetch(withBase("/api/movers")).then((r) => r.json()).then(setData).catch(() => setData(null));
   }, []);
   if (!data) return null;
   const bySlug = new Map(countries.map((c) => [c.slug, c]));

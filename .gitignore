@@ -49,3 +49,7 @@ Thumbs.db
 *.xlsx
 /exports/
 .env*
+
+# GitHub Pages build scratch
+/.pages-stash/
+/public/api/

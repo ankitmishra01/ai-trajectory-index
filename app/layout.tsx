@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AI Trajectory Index",
     description: "Scoring 186 economies on current AI readiness and 3–5 year trajectory.",
-    url: "https://ai-trajectory-index.vercel.app",
+    url: SITE_URL,
     siteName: "AI Trajectory Index",
     locale: "en_US",
     type: "website",

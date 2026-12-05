@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback, useReducer, useRef } from "react";
+import { withBase } from "@/lib/site";
 import Link from "next/link";
 import CountryCard from "@/components/CountryCard";
 import RankingsTable from "@/components/RankingsTable";
@@ -151,7 +152,7 @@ export default function Home() {
 
   const refreshScores = useCallback(() => {
     dispatchRefresh({ type: "refresh" });
-    fetch("/api/scores")
+    fetch(withBase("/api/scores"))
       .then((response) => {
         if (!response.ok) throw new Error(`Score refresh failed with ${response.status}`);
         return response.json();

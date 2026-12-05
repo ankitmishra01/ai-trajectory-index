@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { withBase } from "@/lib/site";
 import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid,
   Tooltip, ReferenceLine, Label,
@@ -99,7 +100,7 @@ export default function GapMatrix({ data }: Props) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleClick = useCallback((payload: any) => {
     if (payload?.activePayload?.[0]?.payload?.slug) {
-      window.location.href = `/country/${payload.activePayload[0].payload.slug}`;
+      window.location.href = withBase(`/country/${payload.activePayload[0].payload.slug}`);
     }
   }, []);
 

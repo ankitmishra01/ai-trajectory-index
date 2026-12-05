@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
 import { useState } from "react";
 import { copyText } from "@/lib/copyText";
 
@@ -21,7 +22,7 @@ const NAV = [
   { label: "Methodology", href: "/methodology", key: "methodology" },
 ] as const;
 
-const SITE_CITATION = "Mishra, A. (2026). AI Trajectory Index: Scoring 186 Economies on AI Readiness and 3–5 Year Trajectory. https://ai-trajectory-index.vercel.app";
+const SITE_CITATION = `Mishra, A. (2026). AI Trajectory Index: Scoring 186 Economies on AI Readiness and 3–5 Year Trajectory. ${SITE_URL}`;
 
 // Report measured coverage, never a blanket "live" claim.
 export function formatStatus(usingLive?: boolean, lastFetched?: string | null, liveShare?: number | null) {

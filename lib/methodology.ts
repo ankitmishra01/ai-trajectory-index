@@ -1,4 +1,5 @@
 import type { PillarKey } from "./types";
+import { SITE_URL } from "./site";
 
 export const PILLAR_KEYS = [
   "infrastructure",
@@ -80,7 +81,7 @@ const OECD_AI = "https://oecd.ai/en/";
 const IMF = "https://www.imf.org/external/datamapper/";
 const WIPO = "https://www.wipo.int/en/web/global-innovation-index";
 const OXFORD = "https://oxfordinsights.com/ai-readiness/government-ai-readiness-index-2025/";
-const INDEX_METHOD = "https://ai-trajectory-index.vercel.app/methodology";
+const INDEX_METHOD = `${SITE_URL}/methodology`;
 
 const component = (item: MethodologyComponent): MethodologyComponent => item;
 

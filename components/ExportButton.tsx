@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SITE_URL } from "@/lib/site";
 import type { ScoredCountry } from "@/lib/types";
 import { weightedScore } from "@/components/PillarWeights";
 import type { Weights } from "@/components/PillarWeights";
@@ -60,7 +61,7 @@ function buildJSON(countries: ScoredCountry[], globalRanks: Record<string, numbe
   return JSON.stringify(
     {
       title: "AI Trajectory Index 2026",
-      source: "https://ai-trajectory-index.vercel.app",
+      source: SITE_URL,
       generated: new Date().toISOString(),
       countries: [...countries]
         .sort((a, b) => (globalRanks[a.slug] ?? 999) - (globalRanks[b.slug] ?? 999))

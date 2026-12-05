@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import { SITE_URL, IS_STATIC } from "@/lib/site";
 import staticData from "@/data/countries.json";
 
 // Minimal embeddable widget — designed to be used as an iframe src
-// Usage: <iframe src="https://ai-trajectory-index.vercel.app/widget/usa" width="300" height="260" />
+// Usage: <iframe src="<SITE_URL>/widget/usa" width="300" height="260" />
 
 const PILLARS = [
   { key: "infrastructure",     label: "Infrastructure",      color: "#3B5BA5" },
@@ -52,6 +53,11 @@ function Gauge({ score }: { score: number }) {
       </text>
     </svg>
   );
+}
+
+// Static GitHub Pages export: pre-render every economy. The Vercel build renders on demand, as before.
+export function generateStaticParams() {
+  return IS_STATIC ? staticData.countries.map((c) => ({ slug: c.slug })) : [];
 }
 
 export default function WidgetPage({ params }: { params: { slug: string } }) {
@@ -134,7 +140,7 @@ export default function WidgetPage({ params }: { params: { slug: string } }) {
 
           {/* Footer */}
           <p style={{ fontSize: 9, color: "#6B6354", textAlign: "center", marginTop: 4 }}>
-            AI Trajectory Index · ai-trajectory-index.vercel.app
+            AI Trajectory Index · {SITE_URL.replace(/^https?:\/\//, "")}
           </p>
         </div>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { withBase } from "@/lib/site";
 import Link from "next/link";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -51,7 +52,7 @@ export default function RegionDeepDive({ config }: Props) {
   const [lens, setLens] = useState<"readiness" | "adoption">("readiness");
 
   useEffect(() => {
-    fetch("/api/scores")
+    fetch(withBase("/api/scores"))
       .then((r) => r.json())
       .then((d: ScoresResponse) => setCountries(d.countries))
       .catch(() => {})

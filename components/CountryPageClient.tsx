@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SITE_URL, withBase, IS_STATIC } from "@/lib/site";
 import Link from "next/link";
 
 import CoverageBadge from "@/components/CoverageBadge";
@@ -53,12 +54,12 @@ interface Props {
 }
 
 // Economies the Global Economic Intelligence dashboard profiles (its World Bank registry has no Taiwan entry).
-const GEI_BASE = "https://g20-gamma.vercel.app";
+const GEI_BASE = "https://ankitmishra01.github.io/global-economic-intelligence/";
 const GEI_EXCLUDED = new Set(["TWN"]);
 
 export default function CountryPageClient({ slug, initialCountry }: Props) {
   const geiIso3 = SLUG_TO_ISO3[slug] ?? "";
-  const geiUrl = /^[A-Z]{3}$/.test(geiIso3) && !GEI_EXCLUDED.has(geiIso3) ? `${GEI_BASE}/#country/${geiIso3}` : null;
+  const geiUrl = /^[A-Z]{3}$/.test(geiIso3) && !GEI_EXCLUDED.has(geiIso3) ? `${GEI_BASE}#country/${geiIso3}` : null;
   const [activeTab, setActiveTab] = useState<PageTab>("combined");
   const [country, setCountry] = useState(initialCountry);
   const [allCountries, setAllCountries] = useState<ScoredCountry[]>(() => staticData.countries.map(asFallbackScoredCountry));
@@ -92,11 +93,11 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
 
   useEffect(() => {
     if (!/^[A-Z]{3}$/.test(geiIso3)) return;
-    fetch(`/api/history/${geiIso3}`).then((r) => (r.ok ? r.json() : null)).then(setHistory).catch(() => setHistory(null));
+    fetch(withBase(`/api/history/${geiIso3}`)).then((r) => (r.ok ? r.json() : null)).then(setHistory).catch(() => setHistory(null));
   }, [geiIso3]);
 
   useEffect(() => {
-    fetch("/api/scores")
+    fetch(withBase("/api/scores"))
       .then((response) => response.json())
       .then((data: ScoresResponse) => {
         setAllCountries(data.countries);
@@ -111,7 +112,7 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
   const fetchNarrative = async () => {
     setNarrative({ status: "loading", sections: [] });
     try {
-      const response = await fetch(`/api/narrative/${slug}`);
+      const response = await fetch(withBase(`/api/narrative/${slug}`));
       const data = await response.json();
       if (data.error) setNarrative({ status: "error", sections: [], error: data.error });
       else setNarrative({ status: "done", sections: data.sections, source: data.source, generatedAt: data.generatedAt });
@@ -127,7 +128,7 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
     }
   };
 
-  const embedCode = `<iframe\n  src="https://ai-trajectory-index.vercel.app/widget/${slug}"\n  width="320"\n  height="280"\n  frameborder="0"\n  style="border-radius:12px;"\n  title="${country.name} AI Trajectory Index"\n></iframe>`;
+  const embedCode = `<iframe\n  src="${SITE_URL}/widget/${slug}"\n  width="320"\n  height="280"\n  frameborder="0"\n  style="border-radius:12px;"\n  title="${country.name} AI Trajectory Index"\n></iframe>`;
 
   const comparables = useMemo(() => {
     function distance(a: ScoredCountry, b: ScoredCountry) {
@@ -162,7 +163,7 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
       )}
 
       <div className="flex-1 min-w-0">
-        <SiteHeader usingLive={usingLive} lastFetched={lastUpdated} citation={`Mishra, A. (2026). ${country.name}: AI readiness country profile. AI Trajectory Index (Version ${history?.index_version ?? "3"}${history?.latest_snapshot ? `, snapshot ${history.latest_snapshot}` : ""}). https://ai-trajectory-index.vercel.app/country/${slug}${history?.snapshot_url ? `. Data snapshot: ${history.snapshot_url}` : ""}${geiUrl ? `. Economic context: Global Economic Intelligence, ${geiUrl}` : ""}`} />
+        <SiteHeader usingLive={usingLive} lastFetched={lastUpdated} citation={`Mishra, A. (2026). ${country.name}: AI readiness country profile. AI Trajectory Index (Version ${history?.index_version ?? "3"}${history?.latest_snapshot ? `, snapshot ${history.latest_snapshot}` : ""}). ${SITE_URL}/country/${slug}${history?.snapshot_url ? `. Data snapshot: ${history.snapshot_url}` : ""}${geiUrl ? `. Economic context: Global Economic Intelligence, ${geiUrl}` : ""}`} />
         <div className="country-profile-bar no-print">
           <div className="country-content-width">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden country-bar-action" aria-label="Browse countries">☰ <span>Countries</span></button>
@@ -230,14 +231,14 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
           </CountrySection>
 
           <CountrySection id="news-tools" number="05" title="News and supporting tools" description="Recent signals, comparable economies, and optional analysis controls.">
-            <CountryNewsFeed slug={slug} countryName={country.name} />
+            {!IS_STATIC && <CountryNewsFeed slug={slug} countryName={country.name} />}
             <article className="card country-comparables"><header><h3>Comparable countries</h3><p>Nearest neighbours across the five readiness pillars.</p></header><div>{comparables.map((item) => <Link key={item.slug} href={`/country/${item.slug}`}><span>{item.flag}</span><div><strong>{item.name}</strong><small>{item.total_score}/100 · {item.trajectory_label}</small></div><span aria-hidden="true">→</span></Link>)}</div></article>
             <details className="analysis-tools card">
               <summary><div><strong>Analysis tools</strong><span>What-if model, roadmap, AI Q&amp;A, embed, and print controls</span></div><span aria-hidden="true">+</span></summary>
               <div className="analysis-tools-actions no-print"><button onClick={() => window.print()} className="button-secondary">Print or save PDF</button><button onClick={() => setEmbedOpen(true)} className="button-secondary">Embed this profile</button><Link href={`/compare/${slug}/usa`} className="button-secondary">Open comparison</Link></div>
               <WhatIfSimulator country={country} allCountries={allCountries} />
               <CountryRoadmap country={country} />
-              <CountryChat country={country} />
+              {!IS_STATIC && <CountryChat country={country} />}
             </details>
           </CountrySection>
         </div>
@@ -245,7 +246,7 @@ export default function CountryPageClient({ slug, initialCountry }: Props) {
         <footer className="country-footer"><p>World Bank · IMF · OECD · OECD.AI · WGI · Oxford Insights · WIPO</p><p>AI Trajectory Index · Version 3 · 2026 edition</p></footer>
       </div>
 
-      {embedOpen && <div className="country-modal-backdrop no-print" onClick={(event) => { if (event.target === event.currentTarget) setEmbedOpen(false); }}><div className="country-embed-modal" role="dialog" aria-modal="true" aria-labelledby="embed-title"><header><h2 id="embed-title">Embed {country.name}</h2><button onClick={() => setEmbedOpen(false)} className="country-icon-button" aria-label="Close embed dialog">×</button></header><p>Use the compact, iframe-safe country widget.</p><pre>{embedCode}</pre><div><button className="button-primary" onClick={async () => { if (await copyText(embedCode)) setEmbedCopied(true); }}>{embedCopied ? "Code copied" : "Copy embed code"}</button><a className="button-secondary" href={`/widget/${slug}`} target="_blank" rel="noopener noreferrer">Preview widget</a></div></div></div>}
+      {embedOpen && <div className="country-modal-backdrop no-print" onClick={(event) => { if (event.target === event.currentTarget) setEmbedOpen(false); }}><div className="country-embed-modal" role="dialog" aria-modal="true" aria-labelledby="embed-title"><header><h2 id="embed-title">Embed {country.name}</h2><button onClick={() => setEmbedOpen(false)} className="country-icon-button" aria-label="Close embed dialog">×</button></header><p>Use the compact, iframe-safe country widget.</p><pre>{embedCode}</pre><div><button className="button-primary" onClick={async () => { if (await copyText(embedCode)) setEmbedCopied(true); }}>{embedCopied ? "Code copied" : "Copy embed code"}</button><a className="button-secondary" href={withBase(`/widget/${slug}`)} target="_blank" rel="noopener noreferrer">Preview widget</a></div></div></div>}
       {copied && <div className="status-toast" role="status">Share link copied</div>}
     </main>
   );

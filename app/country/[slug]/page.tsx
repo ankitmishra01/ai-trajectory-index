@@ -6,13 +6,18 @@ import type { ScoredCountry } from "@/lib/types";
 import { asFallbackScoredCountry } from "@/lib/provenance";
 import { getScoresResponse } from "@/lib/scoresSource";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai-trajectory-index.vercel.app";
+import { SITE_URL, IS_STATIC } from "@/lib/site";
 
 function scoreBandLabel(score: number): string {
   if (score >= 80) return "Leading";
   if (score >= 60) return "Advanced";
   if (score >= 40) return "Developing";
   return "Nascent";
+}
+
+// Static GitHub Pages export: pre-render every economy. The Vercel build renders on demand, as before.
+export function generateStaticParams() {
+  return IS_STATIC ? staticData.countries.map((c) => ({ slug: c.slug })) : [];
 }
 
 export async function generateMetadata(

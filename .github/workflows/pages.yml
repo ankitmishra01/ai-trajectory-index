@@ -1,0 +1,36 @@
+name: GitHub Pages
+# Rebuilds the static GitHub Pages copy (https://ankitmishra01.github.io/ai-trajectory-index/)
+# after each nightly scores snapshot, on pushes to main, and on demand.
+on:
+  workflow_run:
+    workflows: ["Nightly scores"]
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: scripts/build-pages.sh
+      - name: Publish to gh-pages
+        env:
+          PAGES_REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          scripts/deploy-pages.sh

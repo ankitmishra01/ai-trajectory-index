@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import { withBase, IS_STATIC } from "@/lib/site";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import staticData from "@/data/countries.json";
@@ -124,7 +125,7 @@ export default function MapPage() {
 
   // Fetch live scores
   useEffect(() => {
-    fetch("/api/scores")
+    fetch(withBase("/api/scores"))
       .then((r) => r.json())
       .then((data: ScoresResponse) => {
         setCountries(data.countries);
@@ -423,7 +424,7 @@ export default function MapPage() {
           </div>
 
           {/* Chat panel */}
-          <div style={{ borderTop: "1px solid var(--dt-border)", display: "flex", flexDirection: "column", minHeight: 280 }}>
+          <div style={{ borderTop: "1px solid var(--dt-border)", display: IS_STATIC ? "none" : "flex", flexDirection: "column", minHeight: 280 }}>
             <div style={{ padding: "8px 16px", display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid var(--dt-border)", background: "var(--dt-bg)" }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, background: "var(--signal)", display: "inline-block" }} />
               <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--dt-text-0)" }}>ASK ABOUT SELECTION</span>

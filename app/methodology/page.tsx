@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL, withBase, IS_STATIC } from "@/lib/site";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
   title: "Methodology | AI Trajectory Index",
   description:
     "Scoring formulas, indicator definitions, source precedence, missing-data policy, and limitations for the AI Trajectory Index.",
-  alternates: { canonical: "https://ai-trajectory-index.vercel.app/methodology" },
+  alternates: { canonical: `${SITE_URL}/methodology` },
 };
 
 const SITE_CITATION =
-  "Mishra, A. (2026). AI Trajectory Index (Version 3). https://ai-trajectory-index.vercel.app";
+  `Mishra, A. (2026). AI Trajectory Index (Version 3). ${SITE_URL}`;
 
 const READINESS_COMPONENTS = METHODOLOGY_COMPONENTS.filter(
   (item) => item.pointsAvailable > 0,
@@ -33,7 +34,9 @@ interface PageProps {
   searchParams?: { q?: string };
 }
 
-export default function MethodologyPage({ searchParams }: PageProps) {
+export default function MethodologyPage({ searchParams: requestParams }: PageProps) {
+  // The static GitHub Pages export has no request, so it shows the full dictionary without search.
+  const searchParams = IS_STATIC ? undefined : requestParams;
   const query = searchParams?.q?.trim().toLowerCase() ?? "";
   const dictionary = METHODOLOGY_COMPONENTS.filter((item) => {
     if (!query) return true;
@@ -55,7 +58,7 @@ export default function MethodologyPage({ searchParams }: PageProps) {
             never changes the Readiness score.
           </p>
           <div className="methodology-actions no-print" aria-label="Methodology downloads">
-            <a className="button-primary" href="/api/methodology.csv" download>Download methodology CSV</a>
+            <a className="button-primary" href={withBase("/api/methodology.csv")} download>Download methodology CSV</a>
             <a className="button-secondary" href="https://github.com/ankitmishra01/ai-trajectory-index#methodology" target="_blank" rel="noopener noreferrer">Read implementation notes</a>
           </div>
         </header>
@@ -116,14 +119,14 @@ export default function MethodologyPage({ searchParams }: PageProps) {
 
         <section id="dictionary" className="methodology-section" aria-labelledby="dictionary-title">
           <SectionHeading number="03" id="dictionary-title" title="Indicator data dictionary">Search the production inputs, codes, thresholds, and source roles.</SectionHeading>
-          <form className="methodology-search no-print" action="/methodology" method="get">
+          {!IS_STATIC && <form className="methodology-search no-print" action="/methodology" method="get">
             <label htmlFor="methodology-query">Search indicators and sources</label>
             <div>
               <input id="methodology-query" name="q" type="search" defaultValue={searchParams?.q ?? ""} placeholder="Try broadband, WGI, OECD, or GDP" suppressHydrationWarning />
               <button type="submit" className="button-secondary">Search</button>
               {query && <Link href="/methodology">Clear</Link>}
             </div>
-          </form>
+          </form>}
           <p className="methodology-result-count" role="status">{dictionary.length} {dictionary.length === 1 ? "entry" : "entries"}</p>
           <div className="methodology-table-wrap" role="region" aria-label="Indicator data dictionary" tabIndex={0}>
             <table className="methodology-table methodology-dictionary">
@@ -180,10 +183,10 @@ export default function MethodologyPage({ searchParams }: PageProps) {
         <section id="downloads" className="methodology-section methodology-downloads" aria-labelledby="downloads-title">
           <SectionHeading number="07" id="downloads-title" title="Downloads and citation">Reuse the method with the version and canonical URL intact.</SectionHeading>
           <div className="download-grid">
-            <a href="/api/methodology.csv" download><span>CSV</span><strong>Methodology data dictionary</strong><small>Component keys, source URLs, point budgets, rules, and notes.</small></a>
+            <a href={withBase("/api/methodology.csv")} download><span>CSV</span><strong>Methodology data dictionary</strong><small>Component keys, source URLs, point budgets, rules, and notes.</small></a>
             <a href="https://github.com/ankitmishra01/ai-trajectory-index" target="_blank" rel="noopener noreferrer"><span>CODE</span><strong>Source and README</strong><small>Scoring implementation, data clients, and full technical documentation.</small></a>
           </div>
-          <div className="citation-block"><p>Suggested citation</p><blockquote>{SITE_CITATION}</blockquote><p className="print-source">Canonical URL: https://ai-trajectory-index.vercel.app/methodology</p></div>
+          <div className="citation-block"><p>Suggested citation</p><blockquote>{SITE_CITATION}</blockquote><p className="print-source">Canonical URL: {SITE_URL}/methodology</p></div>
         </section>
       </main>
     </div>
