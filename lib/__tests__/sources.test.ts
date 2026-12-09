@@ -79,6 +79,6 @@ describe("Anthropic usage file", () => {
       if (!byValue.has(v.usage_per_capita_index)) byValue.set(v.usage_per_capita_index, new Set());
       byValue.get(v.usage_per_capita_index)!.add(v.index);
     }
-    for (const ranks of byValue.values()) expect(ranks.size).toBe(1);
+    for (const ranks of Array.from(byValue.values())) expect(ranks.size).toBe(1);
   });
 });
