@@ -71,4 +71,14 @@ describe("Anthropic usage file", () => {
       expect(v.index).toBeLessThanOrEqual(100);
     }
   });
+
+  it("gives countries with the same published usage value the same rank", () => {
+    const byValue = new Map<number, Set<number>>();
+    for (const v of Object.values(usage.values as Record<string, { index: number; usage_per_capita_index?: number }>)) {
+      if (v.usage_per_capita_index === undefined) continue;
+      if (!byValue.has(v.usage_per_capita_index)) byValue.set(v.usage_per_capita_index, new Set());
+      byValue.get(v.usage_per_capita_index)!.add(v.index);
+    }
+    for (const ranks of byValue.values()) expect(ranks.size).toBe(1);
+  });
 });

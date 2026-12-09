@@ -61,6 +61,73 @@ async function wbWorkingAgePop() {
   return byIso2;
 }
 
+// From the June 2026 release on, the dataset is monthly and long-format (aei_claude_ai_<date>.csv)
+// and publishes its own country usage_per_capita_index (usage share / working-age population
+// share, 1.0 = proportional). Ranking on it orders countries exactly as conversations per
+// working-age person does, so the 0-100 percentile index keeps its meaning. Countries below
+// Anthropic's publication floor are absent, which replaces the MIN_COUNT filter.
+async function latestMonthlyFile() {
+  const res = await fetch(HF_API);
+  if (!res.ok) throw new Error(`Hugging Face API ${res.status}`);
+  const files = ((await res.json()).siblings || []).map((s) => s.rfilename)
+    .filter((f) => /^release_\d{4}_\d{2}_\d{2}\/data\/aei_claude_ai_\d{4}-\d{2}-\d{2}\.csv$/.test(f))
+    .sort();
+  return files.at(-1) || null;
+}
+
+async function monthlyPerCapita(file) {
+  const res = await fetch(`${HF_RAW}/${file}`);
+  if (!res.ok || !res.body) throw new Error(`download ${res.status}`);
+  const rl = readline.createInterface({ input: Readable.fromWeb(res.body) });
+  let header = null; const byMonth = {};
+  for await (const line of rl) {
+    if (!header) { header = splitCsv(line); continue; }
+    if (!line.includes('usage_per_capita_index') || !line.includes(',country,')) continue;
+    const row = Object.fromEntries(splitCsv(line).map((v, i) => [header[i], v]));
+    if (row.geo_level !== 'country' || row.category_name !== 'overall' || row.metric_id !== 'usage_per_capita_index') continue;
+    const key = `${row.date_start}|${row.date_end}`;
+    (byMonth[key] ||= {})[row.geo_id] = Number(row.value);
+  }
+  const months = Object.keys(byMonth).sort();
+  if (!months.length) throw new Error('No country usage_per_capita_index rows found');
+  const latest = months.at(-1);
+  const [start, end] = latest.split('|');
+  return { start, end, values: byMonth[latest], months: months.length };
+}
+
+const monthly = await latestMonthlyFile();
+if (monthly) {
+  console.log('Latest file:', monthly);
+  const m = await monthlyPerCapita(monthly);
+  const eligible = Object.entries(m.values)
+    .filter(([iso3, v]) => /^[A-Z]{3}$/.test(iso3) && Number.isFinite(v))
+    .sort((a, b) => a[1] - b[1]);
+  // Anthropic publishes the index to two decimals, so ties are common. Tied countries share
+  // the average of their positions, so the order of rows in the file never decides a rank.
+  const positions = {};
+  eligible.forEach(([, v], i) => (positions[v] ||= []).push(i));
+  const values = {};
+  for (const [iso3, v] of eligible) {
+    const pos = positions[v].reduce((a, b) => a + b, 0) / positions[v].length;
+    values[iso3] = {
+      usage_per_capita_index: v,
+      index: eligible.length > 1 ? Math.round((pos / (eligible.length - 1)) * 100) : 100,
+    };
+  }
+  const out = {
+    source: 'Anthropic Economic Index (Hugging Face: Anthropic/EconomicIndex)',
+    file: monthly,
+    period: { start: m.start, end: m.end },
+    generated_at: new Date().toISOString(),
+    method: 'Anthropic Usage Index (Claude.ai usage share divided by working-age population share, published by Anthropic for the latest month in the release), percentile rank 0-100 among countries Anthropic publishes.',
+    economies: Object.keys(values).length,
+    values,
+  };
+  fs.writeFileSync(new URL('../data/anthropic-usage.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
+  console.log(`Wrote ${out.economies} economies for ${m.start} to ${m.end} (${m.months} month(s) in the file).`);
+  process.exit(0);
+}
+
 const file = await latestRawFile();
 const period = file.match(/(\d{4}-\d{2}-\d{2})_to_(\d{4}-\d{2}-\d{2})/);
 console.log('Latest file:', file);

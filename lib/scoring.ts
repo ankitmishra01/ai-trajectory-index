@@ -10,6 +10,14 @@ import type {
 import type { IndicatorValues, WorldBankData } from "./worldbank";
 import type { IMFData } from "./imf";
 import type { OECDData } from "./oecd";
+import externalIndicesFile from "@/data/external-indices.json";
+
+// Edition years of the annual external indices, read from the same file the values come from,
+// so a refresh of data/external-indices.json cannot leave a stale year in the provenance.
+export const EXTERNAL_INDEX_YEARS = {
+  wipo_gii: externalIndicesFile.sources.wipo_gii.year,
+  oxford_insights: externalIndicesFile.sources.oxford_insights.year,
+};
 
 export interface ExternalIndicesEntry {
   oxford_insights: number | null;
@@ -222,7 +230,7 @@ function scoreTalent(
   }
   if (wipoGii !== null) {
     const points = wipoGii > 55 ? 1 : wipoGii > 40 ? 0.7 : wipoGii > 25 ? 0.4 : 0.2;
-    components.push(component("wipo_gii", { value: wipoGii, year: 2024, pointsEarned: points, status: "enriched" }));
+    components.push(component("wipo_gii", { value: wipoGii, year: EXTERNAL_INDEX_YEARS.wipo_gii, pointsEarned: points, status: "enriched" }));
   } else {
     components.push(fallbackComponent("wipo_gii", staticScore, "WIPO Global Innovation Index value unavailable"));
   }
@@ -305,7 +313,7 @@ function scoreGovernance(
   // Static institutional proxy (2 pts) — replaced by Oxford Insights when available
   if (oxfordInsights !== null) {
     const points = oxfordInsights >= 65 ? 2 : oxfordInsights >= 45 ? 1.5 : oxfordInsights >= 30 ? 1 : 0.5;
-    components.push(component("oxford_readiness", { value: oxfordInsights, year: 2024, pointsEarned: points, status: "enriched" }));
+    components.push(component("oxford_readiness", { value: oxfordInsights, year: EXTERNAL_INDEX_YEARS.oxford_insights, pointsEarned: points, status: "enriched" }));
   } else {
     components.push(fallbackComponent("oxford_readiness", staticScore, "Oxford Insights readiness value unavailable"));
   }

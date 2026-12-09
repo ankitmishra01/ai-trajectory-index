@@ -20,7 +20,7 @@ npm run lint       # ESLint only
 - `lib/worldbank.ts`: fetches 17 World Bank indicators in parallel (`mrnev=2`, every page read, 200-with-error treated as failure), 24h Next.js cache; `fetchWorldBank()` also returns per-indicator status
 - `lib/imf.ts`: fetches government expenditure (`G_X_G01_GDP_PT`, Fiscal Monitor) and gross debt (`GGXWDG_NGDP`, WEO) from IMF DataMapper, actual years only (projections ignored)
 - `lib/oecd.ts`: fetches R&D (`.A.G.PT_B1GQ._Z._Z`) and researchers per 1 000 employment (`.A.T_RS.10P3EMP._Z._Z`) from OECD MSTI SDMX (JSON 2.0 `structures`)
-- `lib/anthropic-index.ts`: reads `data/anthropic-usage.json`, built offline by `scripts/build-anthropic-usage.mjs` (Claude.ai conversations per million working-age people, percentile rank). The raw file is ~100 MB, too large for a serverless request
+- `lib/anthropic-index.ts`: reads `data/anthropic-usage.json`, built offline by `scripts/build-anthropic-usage.mjs` (Anthropic Usage Index per working-age person for the latest month, percentile rank; older weekly releases used conversations per million). The raw file is ~100 MB, too large for a serverless request
 - `lib/slugToIso.ts`: maps all 186 slugs to ISO2 codes for World Bank API
 - `lib/slugToIso3.ts`: maps all 186 slugs to ISO3 codes for IMF, OECD, and Anthropic data
 - `lib/scoring.ts`: `calculateScores()` combines live, maintained, and static inputs; missing values fall back proportionally to the static baseline
